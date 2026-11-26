@@ -219,7 +219,7 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: rou
 (function () {
 'use strict';
 
-var APP_VERSION = '2.1';
+var APP_VERSION = '2.2';
 var CAT = [["SAN","SANA"],["EDO","Enfermedad descomocida en observación (EDO)"],["ARJ","Anillo rojo/hoja pequeña (ARJ)"],["PES","Manchas foliares por Pestalotiopsis sp y otros hongos asociados (PES)"],["MYE","Mycosphaerella elaeidis (MYE)"],["MAR","Marchitez sorpresiva (MAR)"],["ACL","Anillo clorótico (ACL)"],["MLT","Marchitez letal (MLT)"],["MAF","Marchitez por Fusarium (MAF)"],["PFC","Pudrición de flecha/arqueo foliar comun (PFC)"],["PSC","Pudrición severa del cogollo (PSC)"],["FSR","Flecha Seca en recupéración (FSR)"],["FSR1","Flecha Seca en recuperación (FSR1)"],["FSR2","Flecha Seca en recuperación (FSR2)"],["FSR3","Flecha Seca en recuperación (FSR3)"],["FSF","Flecha Seca Recuperada con fruta (FSF)"],["FSA","Flecha Seca con solo hojas amarillas (FSA)"],["FST","Fleca Seca en recuperación con el cogollo torcido (FST)"],["PMT","Pudrición media del tallo (PMT)"],["MAN","Mancha anular (MAN)"],["PSR","Pudrición comun de flecha en recuperación (PSR)"],["PBH","Pudrición basal humeda (PBH)"],["PBS","Pudricion basal seca (PBS)"],["PBC","Pudrición basal corchosa (PBC)"],["PBG","Pudrición basal por Ganoderma (PBG)"],["PAT","Pudrición alta del tallo (PAT)"],["FS1","Flecha Seca clásica (FS1)"],["FS2","Flecha Seca clásica (FS2)"],["FS3","Flecha Seca clásica (FS3)"],["FS4","Flecha Seca clásica (FS4)"],["RAY","Daños por rayos (RAY)"],["FUE","Daño por fuego (FUE)"],["FCV","Fractura (doblamiento) de la corona por viento (FCV)"],["HER","Daño por herbicidas (HER)"],["PEV","Palma inyectada (envenenada) con herbicida (PEV)"],["FER","Quema o daño por fertilizante (FER)"],["DCR","Doblamiento de la corona en recuperación (DCR)"],["PRQ","Palma raquítica (PRQ)"],["FAL","Falla (FAL)"],["ANG","Anormalidad genética (ANG)"],["PIS","Palmas pisíferas e improductivas (PIS)"],["DRE","Mal drenaje (DRE)"],["DEH","Déficit hídrico (DEH)"],["PVI","Palma virada y/o desraizada (PVI)"],["POV","Palma voluntaria (POV)"],["DCE","Daño por corriente eléctrico (DCE)"],["PMS","Palma mal sembrada (PMS)"],["PMA","Palma muy alta (PMA)"],["PAR","Pudrición apical del racimo (PAR)"],["FAR","Falla de racimos (FAR)"],["RAN","Racimos o inflorescencias anormales (RAN)"],["DEN","Deficiencia de nitrogeno (DEN)"],["DEP","Deficiencia de fosforo (DEP)"],["DEB","Deficiencia de boro (DEB)"],["DEK","Manchas anaranjadas (hojas viejas) o amarillamiento medio de la corona por deficiencia de potasio (DEK)"],["DMG","Deficiencia de magnesio (DMG)"],["RYB","Raya blanca (RYB)"],["DK1","Deficiencia de potasio (DK1)"],["DK2","Deficiencia de potasio (DK2)"],["DK3","Deficiencia de potasio (DK3)"],["DK4","Deficiencia de potasio (DK4)"],["PNI","Plaga defoliadora no identificada y en observación (PNI)"],["HOR","Hormigas arrieras o cortadoras (zompopas) (HOR)"],["OPC","Opsiphanes cassina (OPC)"],["SIM","Acharia hyperoche (Sibine megasonoides) (SIM)"],["SIF","Sibine fusca (SIF)"],["OIK","Oiketicus kirby (OIK)"],["STC","Stenoma cecropia (STC)"],["AUT","Automeris sp. (AUT)"],["REE","Ácaros: Retracrus elaeidis (REE)"],["CCH","Chinches chupadores (CCH)"],["CHA","Saltamontes o chapulines (CHA)"],["CIG","Chupadores homópteros (cigarras) (CIG)"],["CCN","Cochinillas (CCN)"],["RHP","Rhynchophorus palmarum (RHP)"],["STA","Strategus aloeus (STA)"],["RHB","Rhinosthomus barbirostrib (RHB)"],["CYD","Cyparissius (Castnia) daedaus (CYD)"],["SAV","Sagalassa valida (SAV)"],["DUA","Durrantia sp. (DUA)"],["RAT","Ratas (RAT)"],["GAN","Daño por ganado (GAN)"],["CER","Daño por cerdos (CER)"],["ORT","Taltuzas (ORT)"],["CAP","Otros Roedores (capibaras) (CAP)"],["PER","Aves treapadoras (periquitos) (PER)"],["ZOP","Daño por zopilotes (ZOP)"],["DAR","Daño por ardilas (DAR)"],["ADA","Arbol dentro de area"],["DCV","Doblamiento de la corona por viento"],["ARF","Arqueo foliar"],["HORR","Hormigas recuperando"]];
 
 /* ---------- Catalogs ---------- */
@@ -370,10 +370,11 @@ function loadCfg() {
   cfg.base = typeof c.base === 'string' ? c.base : '';
 }
 function saveCfg() { lsSet('sfs:cfg', JSON.stringify(cfg)); }
-function saveView() { var v = { name: V.name, g: V.g, hi: V.hi, rev: V.rev, b: cfg.base }; lsSet('sfs:view', JSON.stringify(v)); }
+function saveView() { var v = { name: V.name, g: V.g, hi: V.hi, rev: V.rev, lote: V.lote, b: cfg.base }; lsSet('sfs:view', JSON.stringify(v)); }
 function restoreView() {
   var v = parse(lsGet('sfs:view'), null);
   if (v && v.name === 'centro' && (v.b || '') === cfg.base && G[v.g] && G[v.g].groups[v.hi]) { V = { name: 'centro', g: v.g, hi: v.hi, rev: !!v.rev }; }
+  else if (v && v.name === 'lote' && (v.b || '') === cfg.base && loteList().indexOf(String(v.lote)) !== -1) { V = { name: 'lote', lote: String(v.lote), g: 0, hi: 0, rev: false }; }
   else { V = { name: 'home', g: 0, hi: 0, rev: false }; }
 }
 /* Storage keys per base. Each base keeps its own marks and export record, so two bases never mix. */
@@ -487,7 +488,9 @@ function progHtml(done, total, what) {
 function ensureGuard() { if (!guard) { try { window.history.pushState({ sfs: 1 }, ''); guard = true; } catch (e) {} } }
 function render() {
   if (!base) { renderNoBase(); return; }
-  if (V.name === 'centro' && G[V.g]) { renderCentro(); ensureGuard(); } else { V.name = 'home'; renderHome(); }
+  if (V.name === 'centro' && G[V.g]) { renderCentro(); ensureGuard(); }
+  else if (V.name === 'lote' && loteList().length > 1 && loteList().indexOf(V.lote) !== -1) { renderLote(); ensureGuard(); }
+  else { V.name = 'home'; renderHome(); }
   saveView();
 }
 function renderNoBase() {
@@ -511,28 +514,63 @@ function renderHome() {
     }).join('') + '</select>' : '') + '<select class="ctl" id="survey-select" aria-label="Mes del survey">' + opts + '</select>' +
     '<button type="button" class="ctl" data-act="eval">' + (cfg.evaluador ? esc(cfg.evaluador) : 'Elegir evaluador') + '</button></div>' +
     progHtml(done, TOTAL, 'palmas');
-  var lotes = {}, order = [];
-  G.forEach(function (g) { if (!lotes[g.lote]) { lotes[g.lote] = []; order.push(g.lote); } lotes[g.lote].push(g); });
-  order.sort(function (a, b) { return (Number(a) - Number(b)) || (String(a) < String(b) ? -1 : 1); });
-  var html = '';
-  order.forEach(function (l) {
-    var gs = lotes[l].slice().sort(function (a, b) {
-      return a.sort[0] - b.sort[0] || a.sort[1] - b.sort[1] || (a.sort[2] < b.sort[2] ? -1 : a.sort[2] > b.sort[2] ? 1 : 0);
-    });
-    var n = 0;
-    gs.forEach(function (g) { n += g.rows.length; });
-    html += '<div class="sec"><div class="sec-t">Lote ' + esc(l) + '</div><div class="sec-n">' + fmt(n) + ' palmas</div></div><div class="list">';
-    gs.forEach(function (g) {
-      var d = countDone(g), t = g.rows.length;
-      var pill = d === 0 ? '<span class="pill">Pendiente</span>' : d >= t ? '<span class="pill ok">Completo</span>' : '<span class="pill hit">' + d + ' de ' + t + '</span>';
-      html += '<button type="button" class="row" data-act="open" data-g="' + g.i + '"><span class="grow"><span class="t">Centro ' + esc(g.centro) + '</span>' +
-        '<span class="d">' + esc(g.exp) + ' · ' + t + ' palmas' + (g.nh ? ' · ' + g.nh + ' hileras' : '') + '</span></span>' + pill + icon(I_NEXT, 20) + '</button>';
+  var lotes = loteList(), html = '';
+  if (lotes.length > 1) {
+    /* Many centros: the start screen lists the lotes, and a lote opens its centros. */
+    html += '<div class="sec"><div class="sec-t">Lotes</div><div class="sec-n">' + lotes.length + ' lotes · ' + G.length + ' centros</div></div><div class="list">';
+    lotes.forEach(function (l) {
+      var gs = centrosOf(l), d = 0, t = 0;
+      gs.forEach(function (g) { d += countDone(g); t += g.rows.length; });
+      html += '<button type="button" class="row" data-act="open-lote" data-l="' + esc(l) + '"><span class="grow"><span class="t">Lote ' + esc(l) + '</span>' +
+        '<span class="d">' + gs.length + (gs.length === 1 ? ' centro · ' : ' centros · ') + fmt(t) + ' palmas</span></span>' + progPill(d, t) + icon(I_NEXT, 20) + '</button>';
     });
     html += '</div>';
-  });
+  } else {
+    lotes.forEach(function (l) { html += centroSection(l); });
+  }
   html += '<div class="sec"></div>';
   document.getElementById('main').innerHTML = html;
   document.getElementById('foot').innerHTML = '<button type="button" class="btn sec2 narrow" data-act="opts">Opciones</button><button type="button" class="btn" data-act="export">Exportar Excel</button>';
+}
+function loteList() {
+  var seen = {}, out = [];
+  G.forEach(function (g) { var k = String(g.lote); if (!seen[k]) { seen[k] = 1; out.push(k); } });
+  return out.sort(function (a, b) { return (Number(a) - Number(b)) || (a < b ? -1 : a > b ? 1 : 0); });
+}
+function centrosOf(l) {
+  return G.filter(function (g) { return String(g.lote) === l; }).sort(function (a, b) {
+    return a.sort[0] - b.sort[0] || a.sort[1] - b.sort[1] || (a.sort[2] < b.sort[2] ? -1 : a.sort[2] > b.sort[2] ? 1 : 0);
+  });
+}
+function progPill(d, t) {
+  return d === 0 ? '<span class="pill">Pendiente</span>' : d >= t ? '<span class="pill ok">Completo</span>' : '<span class="pill hit">' + fmt(d) + ' de ' + fmt(t) + '</span>';
+}
+function centroSection(l) {
+  var gs = centrosOf(l), n = 0, html;
+  gs.forEach(function (g) { n += g.rows.length; });
+  html = '<div class="sec"><div class="sec-t">Lote ' + esc(l) + '</div><div class="sec-n">' + fmt(n) + ' palmas</div></div><div class="list">';
+  gs.forEach(function (g) {
+    html += '<button type="button" class="row" data-act="open" data-g="' + g.i + '"><span class="grow"><span class="t">Centro ' + esc(g.centro) + '</span>' +
+      '<span class="d">' + esc(g.exp) + ' · ' + g.rows.length + ' palmas' + (g.nh ? ' · ' + g.nh + ' hileras' : '') + '</span></span>' + progPill(countDone(g), g.rows.length) + icon(I_NEXT, 20) + '</button>';
+  });
+  return html + '</div>';
+}
+function renderLote() {
+  var l = V.lote, gs = centrosOf(l), d = 0, t = 0;
+  gs.forEach(function (g) { d += countDone(g); t += g.rows.length; });
+  document.getElementById('head').innerHTML =
+    '<div class="head-top"><button type="button" class="back" data-act="tohome" aria-label="Volver a los lotes">' + icon(I_BACK, 24) + '</button>' +
+    '<div class="titles"><h1 class="h1">Lote ' + esc(l) + '</h1>' +
+    '<div class="sub">' + (bases.length > 1 ? esc(baseName()) + ' · ' : '') + esc(surveyLabel(cfg.survey)) + (cfg.evaluador ? ' · ' + esc(cfg.evaluador) : '') + '</div></div></div>' +
+    progHtml(d, t, 'palmas');
+  var main = document.getElementById('main');
+  main.innerHTML = centroSection(l) + '<div class="sec"></div>';
+  document.getElementById('foot').innerHTML = '<button type="button" class="btn sec2 narrow" data-act="opts">Opciones</button><button type="button" class="btn" data-act="export">Exportar Excel</button>';
+}
+function goUp() {
+  if (V.name === 'centro' && loteList().length > 1) { var l = String(G[V.g].lote); V = { name: 'lote', lote: l, g: V.g, hi: 0, rev: false }; }
+  else { V = { name: 'home', g: V.g, hi: 0, rev: false }; }
+  render();
 }
 function curGroup() { var g = G[V.g]; return g.groups[V.hi] || g.groups[0]; }
 function curIdx() { var idx = curGroup().idx; return V.rev ? idx.slice().reverse() : idx; }
@@ -553,7 +591,7 @@ function renderCentro() {
     }).join('') + '</div>';
   }
   document.getElementById('head').innerHTML =
-    '<div class="head-top"><button type="button" class="back" data-act="home" aria-label="Volver a los centros">' + icon(I_BACK, 24) + '</button>' +
+    '<div class="head-top"><button type="button" class="back" data-act="home" aria-label="Volver">' + icon(I_BACK, 24) + '</button>' +
     '<div class="titles"><h1 class="h1">Lote ' + esc(g.lote) + ' · Centro ' + esc(g.centro) + '</h1>' +
     '<div class="sub">' + (bases.length > 1 ? esc(baseName()) + ' · ' : '') + esc(g.exp) + ' · ' + esc(surveyLabel(cfg.survey)) + (cfg.evaluador ? ' · ' + esc(cfg.evaluador) : '') + '</div></div></div>' +
     progHtml(countDone(g), g.rows.length, 'revisadas') + chips;
@@ -1168,7 +1206,9 @@ document.addEventListener('click', function (ev) {
       g = G[V.g];
       for (var k = 0; k < g.groups.length; k++) { if (pendingIn(g, g.groups[k].idx).length) { V.hi = k; break; } }
       render(); document.getElementById('main').scrollTop = 0; break;
-    case 'home': V = { name: 'home', g: V.g, hi: 0, rev: false }; render(); break;
+    case 'home': goUp(); break;
+    case 'tohome': V = { name: 'home', g: 0, hi: 0, rev: false }; render(); document.getElementById('main').scrollTop = 0; break;
+    case 'open-lote': V = { name: 'lote', lote: t.getAttribute('data-l'), g: 0, hi: 0, rev: false }; render(); document.getElementById('main').scrollTop = 0; break;
     case 'hil': V.hi = +t.getAttribute('data-hi'); V.rev = false; render(); break;
     case 'rev': V.rev = !V.rev; render(); break;
     case 'palm': openPalm(+t.getAttribute('data-ri')); break;
@@ -1276,8 +1316,9 @@ document.addEventListener('change', function (ev) {
 });
 window.addEventListener('popstate', function () {
   guard = false;
-  if (sheet) { if (!mandatory()) { closeSheet(); } if (sheet || V.name === 'centro') { ensureGuard(); } }
-  else if (V.name === 'centro') { V = { name: 'home', g: V.g, hi: 0, rev: false }; render(); }
+  if (sheet) { if (!mandatory()) { closeSheet(); } if (sheet || V.name !== 'home') { ensureGuard(); } }
+  else if (V.name === 'centro') { goUp(); }
+  else if (V.name === 'lote') { V = { name: 'home', g: 0, hi: 0, rev: false }; render(); }
 });
 window.addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); installEvt = ev; if (sheet && sheet.type === 'opts') { renderSheet(); } });
 window.addEventListener('appinstalled', function () { installEvt = null; });
