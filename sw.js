@@ -1,5 +1,5 @@
 /* Survey Flecha Seca: keeps the app on the phone so it opens without internet. */
-const CACHE = 'sfs-v12';
+const CACHE = 'sfs-v13';
 /* Other apps live on this same site (cirugias/): only this app's own caches (sfs-*) are ever deleted. */
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap';
@@ -41,12 +41,20 @@ self.addEventListener('fetch', (event) => {
   }
   if (url.origin !== self.location.origin) return;
   /* App files: answer from the phone at once, and refresh the saved copy in the background when there is wifi. */
-  event.respondWith(caches.open(CACHE).then((cache) => cache.match(req, { ignoreSearch: true }).then((hit) => {
+  event.respondWith(caches.open(CACHE).then((cache) => cache.match(req, { ignoreSearch: true }).then((h) => h || caches.match(req, { ignoreSearch: true })).then((hit) => {
     const fresh = fetch(req).then((res) => {
       if (res && res.ok) cache.put(req, res.clone());
       return res;
     });
     if (hit) { fresh.catch(() => null); return hit; }
-    return fresh.catch(() => (req.mode === 'navigate' ? cache.match('index.html') : Response.error()));
+    return fresh.catch(() => (req.mode === 'navigate' ? caches.match('index.html').then((r) => r || Response.error()) : Response.error()));
   })));
+});
+
+/* The page asks for this when it finds the saved copy incomplete: save every app file again while there is wifi. */
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'sfs-recache') return;
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS).then(() => { cacheFonts(cache); }))
+    .then(() => { if (event.source) event.source.postMessage({ type: 'sfs-recached', ok: true }); })
+    .catch(() => { if (event.source) event.source.postMessage({ type: 'sfs-recached', ok: false }); }));
 });
