@@ -220,12 +220,26 @@ svg.i { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: rou
 (function () {
 'use strict';
 
-var APP_VERSION = '2.4';
+var APP_VERSION = '2.5';
 var CAT = [["SAN","SANA"],["EDO","Enfermedad descomocida en observación (EDO)"],["ARJ","Anillo rojo/hoja pequeña (ARJ)"],["PES","Manchas foliares por Pestalotiopsis sp y otros hongos asociados (PES)"],["MYE","Mycosphaerella elaeidis (MYE)"],["MAR","Marchitez sorpresiva (MAR)"],["ACL","Anillo clorótico (ACL)"],["MLT","Marchitez letal (MLT)"],["MAF","Marchitez por Fusarium (MAF)"],["PFC","Pudrición de flecha/arqueo foliar comun (PFC)"],["PSC","Pudrición severa del cogollo (PSC)"],["FSR","Flecha Seca en recupéración (FSR)"],["FSR1","Flecha Seca en recuperación (FSR1)"],["FSR2","Flecha Seca en recuperación (FSR2)"],["FSR3","Flecha Seca en recuperación (FSR3)"],["FSF","Flecha Seca Recuperada con fruta (FSF)"],["FSA","Flecha Seca con solo hojas amarillas (FSA)"],["FST","Fleca Seca en recuperación con el cogollo torcido (FST)"],["PMT","Pudrición media del tallo (PMT)"],["MAN","Mancha anular (MAN)"],["PSR","Pudrición comun de flecha en recuperación (PSR)"],["PBH","Pudrición basal humeda (PBH)"],["PBS","Pudricion basal seca (PBS)"],["PBC","Pudrición basal corchosa (PBC)"],["PBG","Pudrición basal por Ganoderma (PBG)"],["PAT","Pudrición alta del tallo (PAT)"],["FS1","Flecha Seca clásica (FS1)"],["FS2","Flecha Seca clásica (FS2)"],["FS3","Flecha Seca clásica (FS3)"],["FS4","Flecha Seca clásica (FS4)"],["RAY","Daños por rayos (RAY)"],["FUE","Daño por fuego (FUE)"],["FCV","Fractura (doblamiento) de la corona por viento (FCV)"],["HER","Daño por herbicidas (HER)"],["PEV","Palma inyectada (envenenada) con herbicida (PEV)"],["FER","Quema o daño por fertilizante (FER)"],["DCR","Doblamiento de la corona en recuperación (DCR)"],["PRQ","Palma raquítica (PRQ)"],["FAL","Falla (FAL)"],["ANG","Anormalidad genética (ANG)"],["PIS","Palmas pisíferas e improductivas (PIS)"],["DRE","Mal drenaje (DRE)"],["DEH","Déficit hídrico (DEH)"],["PVI","Palma virada y/o desraizada (PVI)"],["POV","Palma voluntaria (POV)"],["DCE","Daño por corriente eléctrico (DCE)"],["PMS","Palma mal sembrada (PMS)"],["PMA","Palma muy alta (PMA)"],["PAR","Pudrición apical del racimo (PAR)"],["FAR","Falla de racimos (FAR)"],["RAN","Racimos o inflorescencias anormales (RAN)"],["DEN","Deficiencia de nitrogeno (DEN)"],["DEP","Deficiencia de fosforo (DEP)"],["DEB","Deficiencia de boro (DEB)"],["DEK","Manchas anaranjadas (hojas viejas) o amarillamiento medio de la corona por deficiencia de potasio (DEK)"],["DMG","Deficiencia de magnesio (DMG)"],["RYB","Raya blanca (RYB)"],["DK1","Deficiencia de potasio (DK1)"],["DK2","Deficiencia de potasio (DK2)"],["DK3","Deficiencia de potasio (DK3)"],["DK4","Deficiencia de potasio (DK4)"],["PNI","Plaga defoliadora no identificada y en observación (PNI)"],["HOR","Hormigas arrieras o cortadoras (zompopas) (HOR)"],["OPC","Opsiphanes cassina (OPC)"],["SIM","Acharia hyperoche (Sibine megasonoides) (SIM)"],["SIF","Sibine fusca (SIF)"],["OIK","Oiketicus kirby (OIK)"],["STC","Stenoma cecropia (STC)"],["AUT","Automeris sp. (AUT)"],["REE","Ácaros: Retracrus elaeidis (REE)"],["CCH","Chinches chupadores (CCH)"],["CHA","Saltamontes o chapulines (CHA)"],["CIG","Chupadores homópteros (cigarras) (CIG)"],["CCN","Cochinillas (CCN)"],["RHP","Rhynchophorus palmarum (RHP)"],["STA","Strategus aloeus (STA)"],["RHB","Rhinosthomus barbirostrib (RHB)"],["CYD","Cyparissius (Castnia) daedaus (CYD)"],["SAV","Sagalassa valida (SAV)"],["DUA","Durrantia sp. (DUA)"],["RAT","Ratas (RAT)"],["GAN","Daño por ganado (GAN)"],["CER","Daño por cerdos (CER)"],["ORT","Taltuzas (ORT)"],["CAP","Otros Roedores (capibaras) (CAP)"],["PER","Aves treapadoras (periquitos) (PER)"],["ZOP","Daño por zopilotes (ZOP)"],["DAR","Daño por ardilas (DAR)"],["ADA","Arbol dentro de area"],["DCV","Doblamiento de la corona por viento"],["ARF","Arqueo foliar"],["HORR","Hormigas recuperando"]];
 
 /* ---------- Catalogs ---------- */
-var DESC = {};
-CAT.forEach(function (c) { DESC[c[0]] = c[1]; });
+/* The catalog = the built-in codes + the codes of the open base's CODIGOS sheet (which add codes or override a
+   description or numeric value). The supervisor manages codes in Excel; every phone that loads the base gets them. */
+var CATX = CAT.slice(), DESC = {}, OBSX = {}, BASE_CODES = 0, NEW_CODES = 0;
+function applyCatalog(b) {
+  var extra = (b && Array.isArray(b.codes)) ? b.codes : [], seen = {};
+  DESC = {}; OBSX = {}; CATX = [];
+  CAT.forEach(function (c) { DESC[c[0]] = c[1]; seen[c[0]] = CATX.length; CATX.push([c[0], c[1]]); });
+  BASE_CODES = extra.length; NEW_CODES = 0;
+  extra.forEach(function (c) {
+    if (seen[c[0]] == null) { seen[c[0]] = CATX.length; CATX.push([c[0], c[1] || c[0]]); NEW_CODES++; }
+    else if (c[1]) { CATX[seen[c[0]]] = [c[0], c[1]]; }
+    if (c[1]) { DESC[c[0]] = c[1]; } else if (!DESC[c[0]]) { DESC[c[0]] = c[0]; }
+    if (typeof c[2] === 'number') { OBSX[c[0]] = c[2]; }
+  });
+}
+applyCatalog(null);
 var FREQ = ['FS1', 'FS2', 'FS3', 'FSR', 'FSR1', 'FSR2', 'FSR3', 'FAL', 'ARF', 'DEB', 'RYB', 'PEV', 'PFC', 'PSC', 'PVI', 'DMG', 'PRQ', 'HOR', 'FCV', 'PBS', 'ADA', 'POV'];
 var OBS = { FS1: 1, FS2: 2, FS3: 3, FSR1: 1, FSR2: 2, FSR3: 3, FAL: 4 };
 var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -446,6 +460,7 @@ function switchBase(id) {
   });
 }
 function setBase(b) {
+  applyCatalog(b);
   base = b; TOTAL = 0; GBYDOC = {};
   PREV = (b && b.label) || 'Anterior';
   G = ((b && b.groups) || []).map(function (x, i) {
@@ -649,7 +664,7 @@ function principal(sel) {
 }
 function catFilter(q) {
   q = (q || '').toLowerCase();
-  return CAT.filter(function (c) { return c[0] !== 'SAN' && (!q || c[0].toLowerCase().indexOf(q) !== -1 || c[1].toLowerCase().indexOf(q) !== -1); });
+  return CATX.filter(function (c) { return c[0] !== 'SAN' && (!q || c[0].toLowerCase().indexOf(q) !== -1 || c[1].toLowerCase().indexOf(q) !== -1); });
 }
 function catItems(items) {
   if (!items.length) { return '<div class="note" style="padding:12px">Ningún código coincide.</div>'; }
@@ -720,6 +735,7 @@ function renderSheet() {
   } else if (s.type === 'opts') {
     h = shTop('Opciones', 'Versión ' + APP_VERSION) +
       '<div class="kv"><div><span>Base abierta</span><b style="font-family:inherit;font-size:16px">' + esc(baseName()) + '<br>' + esc(PREV) + ' · ' + fmt(TOTAL) + ' palmas</b></div>' +
+      '<div><span>Catálogo de códigos</span><b style="font-family:inherit;font-size:16px">' + fmt(CATX.length) + (NEW_CODES ? ' (' + NEW_CODES + ' de la base)' : '') + '</b></div>' +
       '<div><span>Abre sin internet</span>' + yn(offlineReady, 'Sí', 'Todavía no') + '</div>' +
       '<div><span>Datos protegidos en el teléfono</span>' + yn(persisted === true, 'Sí', 'No confirmado') + '</div></div>' +
       '<button type="button" class="btn sec2" data-act="pick-import">Importar archivo de otro teléfono</button>' +
@@ -746,7 +762,7 @@ function renderSheet() {
     h = shTop(esc(s.title), esc(s.msg || ''), true);
   } else if (s.type === 'pick-sheet') {
     h = shTop('¿Cuál hoja?', 'El archivo tiene varias hojas. Elija la que trae las palmas.') +
-      '<div class="cat">' + s.names.map(function (n, i) { return { n: n, i: i, k: /survey/i.test(n) && !/ejemplo/i.test(n) ? 0 : 1 }; })
+      '<div class="cat">' + s.names.map(function (n, i) { return { n: n, i: i, k: /survey/i.test(n) && !/ejemplo/i.test(n) ? 0 : 1 }; }).filter(function (x) { return x.i !== s.skip; })
         .sort(function (a, b) { return a.k - b.k || a.i - b.i; }).map(function (x) {
           return '<button type="button" data-act="sheet-pick" data-i="' + x.i + '"><span class="big">' + esc(x.n) + '</span></button>';
         }).join('') + '</div>';
@@ -756,6 +772,8 @@ function renderSheet() {
       '<div class="kv"><div><span>Palmas</span><b>' + fmt(s.base.n) + '</b></div><div><span>Centros</span><b>' + s.base.groups.length + '</b></div>' +
       '<div><span>Estado de referencia</span><b style="font-family:inherit;font-size:16px">' + esc(s.base.label) + '</b></div></div>' +
       (s.base.dups ? '<div class="note warn">' + s.base.dups + ' filas repetidas se dejaron fuera.</div>' : '') +
+      (s.base.codesFrom === 'file' ? '<div class="note">Catálogo: la hoja CODIGOS trae <b>' + s.base.codes.length + '</b> códigos' + newCodesNote(s.base.codes) + '.</div>'
+        : s.base.codesFrom === 'kept' ? '<div class="note">Este archivo no trae hoja CODIGOS: se conservan los ' + s.base.codes.length + ' códigos que ya tenía la base.</div>' : '') +
       (s.mode === 'replace' ? '<div class="note">Las palmas que ya marcó en esta base se conservan. Solo cambia la lista y el estado de referencia.</div>'
         : bases.length ? '<div class="note">Queda como una base aparte: sus marcas y su Excel no se mezclan con las otras. Se cambia de base arriba, en la pantalla principal.</div>' : '');
     f = '<div class="btns"><button type="button" class="btn sec2" data-act="close">Cancelar</button><button type="button" class="btn" data-act="base-ok">Usar esta base</button></div>';
@@ -833,6 +851,7 @@ function startBulk() {
 /* ---------- Excel: write ---------- */
 function serial(ymd) { var p = ymd.split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000) + 25569; }
 function obsNum(code, prevObs) {
+  if (OBSX[code] != null) { return OBSX[code]; }
   if (OBS[code] != null) { return OBS[code]; }
   if (code === 'FSR') { return prevObs >= 1 && prevObs <= 3 ? prevObs : 0; }
   return 0;
@@ -1131,6 +1150,33 @@ function mostCommon(list) {
   list.forEach(function (x) { if (!x) { return; } c[x] = (c[x] || 0) + 1; if (c[x] > n) { n = c[x]; best = x; } });
   return best;
 }
+function newCodesNote(list) {
+  var known = {}, n = [];
+  CAT.forEach(function (c) { known[c[0]] = 1; });
+  list.forEach(function (c) { if (!known[c[0]]) { n.push(c[0]); } });
+  return n.length ? ', ' + n.length + (n.length === 1 ? ' nuevo: ' : ' nuevos: ') + esc(n.slice(0, 8).join(', ')) + (n.length > 8 ? '…' : '') : ', ninguno nuevo';
+}
+function isCodesSheet(name) { return /^C[OÓ]DIGOS?\b|CAT[AÁ]LOGO/i.test(String(name || '').trim()); }
+function codesOf(aoa) {
+  var hi = -1, k, head = [];
+  for (k = 0; k < Math.min(aoa.length, 6); k++) {
+    head = (aoa[k] || []).map(norm);
+    if (head.some(function (h) { return /^COD/.test(h || ''); })) { hi = k; break; }
+  }
+  if (hi === -1) { return null; }
+  var ic = head.findIndex(function (h) { return /^COD/.test(h || ''); });
+  var id = head.findIndex(function (h) { return /^DESCRIP/.test(h || ''); });
+  var io = head.findIndex(function (h) { return /^OBS/.test(h || ''); });
+  var out = [], seen = {};
+  for (k = hi + 1; k < aoa.length; k++) {
+    var r = aoa[k] || [], c = String(r[ic] == null ? '' : r[ic]).trim().toUpperCase();
+    if (!/^[A-Z0-9]{1,10}$/.test(c) || seen[c]) { continue; }
+    seen[c] = 1;
+    var o = io === -1 || r[io] == null || r[io] === '' ? null : Number(r[io]);
+    out.push([c, id === -1 || r[id] == null ? '' : String(r[id]).trim(), isFinite(o) ? o : null]);
+  }
+  return out;
+}
 function buildBase(tab, fileName) {
   var groups = [], byDoc = {}, seen = {}, dups = 0, names = {}, n = 0;
   tab.recs.forEach(function (r) {
@@ -1176,20 +1222,26 @@ function handleFile(file) {
     return { sheets: [{ name: file.name }], rows: function () { return Promise.resolve(aoa); } };
   }).then(function (wb) {
     if (!wb.sheets.length) { throw new Error('empty'); }
+    var ci = wb.sheets.findIndex(function (sh) { return isCodesSheet(sh.name); });
+    var codesJob = (ci !== -1 && purpose !== 'import') ? wb.rows(ci).then(codesOf, function () { return null; }) : Promise.resolve(null);
     var use = function (i) {
       openSheet({ type: 'busy', title: 'Leyendo el archivo', msg: wb.sheets[i].name });
-      return wb.rows(i).then(function (aoa) {
-        var tab = tableOf(aoa);
+      return Promise.all([wb.rows(i), codesJob]).then(function (got) {
+        var tab = tableOf(got[0]);
         if (!tab || !tab.recs.length) { fail('"' + wb.sheets[i].name + '" no trae las columnas LOTE, CENTRO, EXPERIMENTO, PALMA y COD. ENF.'); return; }
         if (purpose !== 'import') {
           var nb = buildBase(tab, file.name);
+          /* Codes come with the base; a new version of the base without a CODIGOS sheet keeps the codes it had. */
+          if (got[1] && got[1].length) { nb.codes = got[1]; nb.codesFrom = 'file'; }
+          else if (purpose === 'replace' && base && Array.isArray(base.codes)) { nb.codes = base.codes; nb.codesFrom = 'kept'; }
           openSheet({ type: 'base-ok', base: nb, file: file.name, mode: purpose, name: purpose === 'replace' ? baseName() : (suggestName(nb) || '') });
         }
         else { openSheet({ type: 'import-ok', plan: planImport(tab), file: file.name }); }
       });
     };
-    if (wb.sheets.length === 1) { return use(0); }
-    openSheet({ type: 'pick-sheet', names: wb.sheets.map(function (s) { return s.name; }), use: use });
+    var data = wb.sheets.map(function (sh, i) { return i; }).filter(function (i) { return i !== ci; });
+    if (data.length === 1) { return use(data[0]); }
+    openSheet({ type: 'pick-sheet', names: wb.sheets.map(function (s) { return s.name; }), skip: ci, use: use });
   }).catch(function (e) {
     fail(e && e.message === 'inflate' ? 'Este navegador no puede abrir el archivo. Actualice Chrome e intente de nuevo.' : 'No se pudo leer el archivo. Debe ser el Excel (.xlsx) o el archivo compartido (.csv) de la app.');
   });
